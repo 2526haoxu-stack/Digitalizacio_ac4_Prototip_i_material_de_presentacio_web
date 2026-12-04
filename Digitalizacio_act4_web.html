@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hello Neighbor — Portal de Gestió (Prototip DAW)</title>
+<style>
+  :root{
+    --verd-fosc:#1B3A2F;
+    --verd:#4CAF50;
+    --verd-clar:#E8F5E9;
+    --blanc:#FFFFFF;
+    --gris:#F5F5F5;
+    --gris-text:#6B7280;
+    --vermell:#E53935;
+    --taronja:#FB8C00;
+    --ombra:0 4px 14px rgba(0,0,0,.08);
+    --radi:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter','Roboto',system-ui,sans-serif;
+    background:var(--gris);
+    color:#1F2937;
+    min-height:100vh;
+  }
+  button{font-family:inherit;cursor:pointer;border:none}
+  a{color:var(--verd);text-decoration:none}
+  .ocult{display:none !important}
+
+  /* ---------- LOGIN ---------- */
+  .pantalla-login{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--verd-fosc) 0%,#2E5A47 100%);
+    padding:24px;
+  }
+  .targeta-login{
+    background:var(--blanc);border-radius:var(--radi);box-shadow:var(--ombra);
+    padding:40px;width:100%;max-width:420px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;margin-bottom:8px;
+  }
+  .logo-icona{
+    width:38px;height:38px;border-radius:10px;background:var(--verd);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;
+  }
+  .logo-text{font-weight:800;font-size:18px;color:var(--verd-fosc)}
+  .subtitol{color:var(--gris-text);font-size:14px;margin:4px 0 24px}
+  .camp{margin-bottom:16px}
+  .camp label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .camp input, .camp select, .camp textarea{
+    width:100%;padding:12px 14px;border:1px solid #D1D5DB;border-radius:10px;
+    font-size:14px;font-family:inherit;background:#fff;
+  }
+  .camp input:focus, .camp textarea:focus, .camp select:focus{
+    outline:none;border-color:var(--verd);box-shadow:0 0 0 3px rgba(76,175,80,.15);
+  }
+  .btn{
+    padding:12px 18px;border-radius:10px;font-weight:700;font-size:14px;transition:.15s;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primari{background:var(--verd);color:#fff;width:100%}
+  .btn-primari:hover{background:#43A047}
+  .btn-secundari{background:#fff;color:var(--verd-fosc);border:1px solid #D1D5DB}
+  .btn-secundari:hover{background:var(--gris)}
+  .btn-perill{background:var(--vermell);color:#fff}
+  .enllacos{display:flex;justify-content:space-between;font-size:13px;margin-top:14px}
+  .avis-seguretat{
+    margin-top:22px;padding:10px 12px;background:var(--verd-clar);border-radius:10px;
+    font-size:12px;color:var(--verd-fosc);display:flex;gap:8px;align-items:center;
+  }
+
+  /* ---------- APP LAYOUT ---------- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{
+    width:250px;background:var(--verd-fosc);color:#fff;padding:22px 16px;
+    display:flex;flex-direction:column;gap:6px;flex-shrink:0;
+  }
+  .sidebar .logo{margin-bottom:26px}
+  .sidebar .logo-text{color:#fff}
+  .menu-item{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;
+    color:#C9D6D0;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;
+  }
+  .menu-item:hover{background:rgba(255,255,255,.08);color:#fff}
+  .menu-item.actiu{background:var(--verd);color:#fff}
+  .sidebar .peu{margin-top:auto;font-size:12px;color:#9DB3AA;padding:10px 4px}
+
+  .contingut{flex:1;display:flex;flex-direction:column;min-width:0}
+  .capçalera{
+    background:#fff;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;
+    box-shadow:0 1px 4px rgba(0,0,0,.06);
+  }
+  .capçalera h1{font-size:20px;font-weight:800;color:var(--verd-fosc)}
+  .usuari{display:flex;align-items:center;gap:10px;font-size:14px}
+  .avatar{
+    width:36px;height:36px;border-radius:50%;background:var(--verd);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;
+  }
+  .cos{padding:28px;flex:1;overflow:auto}
+
+  /* ---------- TARGETES ---------- */
+  .graella-targetes{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:26px;
+  }
+  .targeta{
+    background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);padding:20px;
+  }
+  .targeta .etiqueta{font-size:13px;color:var(--gris-text);font-weight:600}
+  .targeta .valor{font-size:30px;font-weight:800;color:var(--verd-fosc);margin-top:6px}
+  .targeta .detall{font-size:12px;color:var(--gris-text);margin-top:4px}
+  .targeta-alerta .valor{color:var(--vermell)}
+
+  .panell{
+    background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);padding:22px;margin-bottom:20px;
+  }
+  .panell h2{font-size:16px;font-weight:800;margin-bottom:14px;color:var(--verd-fosc)}
+  .panell-cap{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+  .panell-cap h2{margin:0}
+
+  /* ---------- TAULA ---------- */
+  .filtres{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .filtres select,.filtres input{padding:9px 12px;border:1px solid #D1D5DB;border-radius:9px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{ text-align:left;padding:11px 12px;background:var(--gris);color:var(--gris-text);
+      font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+  td{padding:12px;border-bottom:1px solid #EEF1F0}
+  tbody tr{cursor:pointer;transition:.12s}
+  tbody tr:hover{background:var(--verd-clar)}
+
+  .badge{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block}
+  .badge-oberta{background:#FDECEA;color:var(--vermell)}
+  .badge-curs{background:#FFF4E5;color:var(--taronja)}
+  .badge-tancada{background:var(--verd-clar);color:#2E7D32}
+  .badge-urgent{background:var(--vermell);color:#fff}
+  .badge-normal{background:#E3F2FD;color:#1565C0}
+
+  /* ---------- DETALL ---------- */
+  .detall-grid{display:grid;grid-template-columns:1.4fr .9fr;gap:20px}
+  @media(max-width:900px){.detall-grid{grid-template-columns:1fr}}
+  .info-fila{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EEF1F0;font-size:14px}
+  .info-fila span:first-child{color:var(--gris-text);font-weight:600}
+  .timeline{list-style:none;margin-top:8px}
+  .timeline li{
+    padding:10px 0 10px 22px;position:relative;font-size:13px;border-left:2px solid var(--verd-clar);
+    margin-left:6px;
+  }
+  .timeline li::before{
+    content:'';position:absolute;left:-7px;top:14px;width:12px;height:12px;border-radius:50%;
+    background:var(--verd);border:2px solid #fff;
+  }
+  .timeline li small{display:block;color:var(--gris-text);margin-top:2px}
+
+  /* ---------- MODAL ---------- */
+  .fons-modal{
+    position:fixed;inset:0;background:rgba(15,30,25,.55);display:flex;align-items:center;
+    justify-content:center;padding:20px;z-index:50;
+  }
+  .modal{
+    background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);padding:26px;
+    width:100%;max-width:460px;
+  }
+  .modal h3{font-size:17px;margin-bottom:16px;color:var(--verd-fosc)}
+  .modal-accions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+  /* ---------- NOTÍCIES ---------- */
+  .noticia{
+    background:#fff;border-radius:var(--radi);box-shadow:var(--ombra);padding:20px;margin-bottom:14px;
+  }
+  .noticia h3{font-size:15px;margin-bottom:6px;color:var(--verd-fosc)}
+  .noticia .meta{font-size:12px;color:var(--gris-text);margin-bottom:8px}
+  .noticia p{font-size:14px;line-height:1.5;color:#374151}
+
+  /* ---------- CONFIG ---------- */
+  .seccio-config{margin-bottom:22px}
+  .interruptor{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:14px 0;border-bottom:1px solid #EEF1F0;font-size:14px;
+  }
+  .switch{
+    width:46px;height:26px;border-radius:999px;background:#D1D5DB;position:relative;cursor:pointer;
+    transition:.2s;flex-shrink:0;
+  }
+  .switch::after{
+    content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:.2s;
+  }
+  .switch.on{background:var(--verd)}
+  .switch.on::after{left:23px}
+  .sessio{
+    display:flex;justify-content:space-between;align-items:center;padding:12px 0;
+    border-bottom:1px solid #EEF1F0;font-size:13px;gap:12px;
+  }
+
+  /* ---------- MISSATGES ---------- */
+  .missatge{
+    padding:12px 16px;border-radius:10px;font-size:14px;margin-bottom:16px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .missatge-ok{background:var(--verd-clar);color:#2E7D32;font-weight:600}
+  .missatge-info{background:#E3F2FD;color:#1565C0}
+
+  .p-2{padding:20px}
+  .muted{color:var(--gris-text);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ================= PANTALLA 1: LOGIN ================= -->
+<section id="pantalla-login" class="pantalla-login">
+  <div class="targeta-login">
+    <div class="logo">
+      <div class="logo-icona">HN</div>
+      <div class="logo-text">Hello Neighbor</div>
+    </div>
+    <p class="subtitol">Portal web de gestió de comunitats · DAW</p>
+
+    <div class="camp">
+      <label for="email">Correu electrònic</label>
+      <input id="email" type="email" value="president@comunitat.cat" placeholder="el-teu@correu.cat" />
+    </div>
+    <div class="camp">
+      <label for="password">Contrasenya</label>
+      <input id="password" type="password" value="12345678" placeholder="••••••••" />
+    </div>
+    <div class="camp">
+      <label for="idioma">Idioma</label>
+      <select id="idioma">
+        <option>Català</option>
+        <option>Castellà</option>
+        <option>English</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primari" onclick="anarA2FA()">Iniciar sessió</button>
+
+    <div class="enllacos">
+      <a href="#" onclick="alert('Prototip: enviament de correu de recuperació (simulat)')">He oblidat la contrasenya</a>
+      <a href="#" onclick="alert('Prototip: registre de nou usuari (simulat)')">Registrar-me</a>
+    </div>
+
+    <div class="avis-seguretat">
+      🔒 Connexió xifrada HTTPS/TLS · Contrasenyes amb hash Argon2 + salt
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANTALLA 2: 2FA ================= -->
+<section id="pantalla-2fa" class="pantalla-login ocult">
+  <div class="targeta-login">
+    <div class="logo">
+      <div class="logo-icona">HN</div>
+      <div class="logo-text">Verificació en dos passos</div>
+    </div>
+    <p class="subtitol">Introdueix el codi de 6 dígits de la teva app autenticadora.</p>
+
+    <div class="camp">
+      <label for="codi2fa">Codi 2FA</label>
+      <input id="codi2fa" type="text" inputmode="numeric" maxlength="6" value="123456" placeholder="000000" style="letter-spacing:.5em;text-align:center;font-size:20px;font-weight:800" />
+    </div>
+
+    <button class="btn btn-primari" onclick="validar2FA()">Verificar i entrar</button>
+    <div class="enllacos" style="justify-content:center">
+      <a href="#" onclick="alert('Prototip: reenviament de codi (simulat)')">Reenviar codi</a>
+    </div>
+
+    <div class="avis-seguretat">
+      🔐 2FA obligatori per a comptes amb privilegis (president / tècnic)
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP (DASHBOARD I RESTA) ================= -->
+<div id="app" class="app ocult">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icona">HN</div>
+      <div class="logo-text">Hello Neighbor</div>
+    </div>
+    <div class="menu-item actiu" data-vista="dashboard" onclick="mostrarVista('dashboard', this)">🏠 Inici</div>
+    <div class="menu-item" data-vista="incidencies" onclick="mostrarVista('incidencies', this)">🛠️ Incidències</div>
+    <div class="menu-item" data-vista="nova" onclick="mostrarVista('nova', this)">➕ Nova incidència</div>
+    <div class="menu-item" data-vista="noticies" onclick="mostrarVista('noticies', this)">📢 Notícies</div>
+    <div class="menu-item" data-vista="configuracio" onclick="mostrarVista('configuracio', this)">⚙️ Configuració</div>
+    <div class="peu">Prototip DAW · Activitat 4.1<br>Hello Neighbor © 2026</div>
+  </aside>
+
+  <!-- CONTINGUT -->
+  <div class="contingut">
+    <header class="capçalera">
+      <h1 id="titol-vista">Inici</h1>
+      <div class="usuari">
+        <span>President · Comunitat Les Flors</span>
+        <div class="avatar">JM</div>
+        <button class="btn btn-secundari" style="padding:8px 12px" onclick="tancarSessio()">Tancar sessió</button>
+      </div>
+    </header>
+
+    <main class="cos">
+
+      <!-- ---------- VISTA DASHBOARD ---------- -->
+      <section id="vista-dashboard">
+        <div class="graella-targetes">
+          <div class="targeta targeta-alerta">
+            <div class="etiqueta">Incidències obertes</div>
+            <div class="valor">3</div>
+            <div class="detall">1 urgent · 2 normals</div>
+          </div>
+          <div class="targeta">
+            <div class="etiqueta">Incidències en curs</div>
+            <div class="valor">2</div>
+            <div class="detall">Assignades a manteniment</div>
+          </div>
+          <div class="targeta">
+            <div class="etiqueta">Notícies publicades</div>
+            <div class="valor">5</div>
+            <div class="detall">Última: fa 2 dies</div>
+          </div>
+          <div class="targeta">
+            <div class="etiqueta">Estat IoT</div>
+            <div class="valor" style="color:var(--verd)">OK</div>
+            <div class="detall">Piscina pH 7.3 · Ascensor A actiu</div>
+          </div>
+        </div>
+
+        <div class="detall-grid">
+          <div class="panell">
+            <div class="panell-cap">
+              <h2>Incidències recents</h2>
+              <button class="btn btn-secundari" onclick="mostrarVista('incidencies', document.querySelector('[data-vista=incidencies]'))">Veure totes</button>
+            </div>
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Títol</th><th>Estat</th><th>Urgència</th></tr>
+              </thead>
+              <tbody>
+                <tr onclick="obrirDetall('INC-1023')">
+                  <td>INC-1023</td><td>Fuita d'aigua al pàrquing</td>
+                  <td><span class="badge badge-oberta">Oberta</span></td>
+                  <td><span class="badge badge-urgent">Urgent</span></td>
+                </tr>
+                <tr onclick="obrirDetall('INC-1022')">
+                  <td>INC-1022</td><td>Llum fosa al portal</td>
+                  <td><span class="badge badge-curs">En curs</span></td>
+                  <td><span class="badge badge-normal">Normal</span></td>
+                </tr>
+                <tr onclick="obrirDetall('INC-1021')">
+                  <td>INC-1021</td><td>Soroll ascensor B</td>
+                  <td><span class="badge badge-oberta">Oberta</span></td>
+                  <td><span class="badge badge-normal">Normal</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panell">
+            <h2>Últimes notícies</h2>
+            <div class="noticia">
+              <h3>Neteja de la piscina</h3>
+              <div class="meta">President · fa 2 dies</div>
+              <p>Divendres es farà el manteniment de la piscina. Romandrà tancada de 8h a 12h.</p>
+            </div>
+            <div class="noticia">
+              <h3>Reunió de veïns</h3>
+              <div class="meta">President · fa 5 dies</div>
+              <p>Convocatòria de reunió ordinària el proper dia 15 a les 19h al local social.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA INCIDÈNCIES ---------- -->
+      <section id="vista-incidencies" class="ocult">
+        <div class="panell">
+          <div class="panell-cap">
+            <h2>Llistat d'incidències</h2>
+            <button class="btn btn-primari" style="width:auto" onclick="mostrarVista('nova', document.querySelector('[data-vista=nova]'))">➕ Nova incidència</button>
+          </div>
+
+          <div class="filtres">
+            <select id="filtre-estat" onchange="filtrarIncidencies()">
+              <option value="">Tots els estats</option>
+              <option value="oberta">Oberta</option>
+              <option value="curs">En curs</option>
+              <option value="tancada">Tancada</option>
+            </select>
+            <select id="filtre-urgencia" onchange="filtrarIncidencies()">
+              <option value="">Totes les urgències</option>
+              <option value="urgent">Urgent</option>
+              <option value="normal">Normal</option>
+            </select>
+            <input id="cercador" type="text" placeholder="Cercar per títol o ID..." oninput="filtrarIncidencies()" />
+          </div>
+
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Títol</th><th>Ubicació</th><th>Estat</th><th>Urgència</th><th>Data</th></tr>
+            </thead>
+            <tbody id="cos-taula-incidencies"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA DETALL INCIDÈNCIA ---------- -->
+      <section id="vista-detall" class="ocult">
+        <button class="btn btn-secundari" style="margin-bottom:16px" onclick="mostrarVista('incidencies', document.querySelector('[data-vista=incidencies]'))">← Tornar al llistat</button>
+
+        <div class="detall-grid">
+          <div class="panell">
+            <div class="panell-cap">
+              <h2 id="detall-titol">INC-1023 · Fuita d'aigua al pàrquing</h2>
+              <span id="detall-estat" class="badge badge-oberta">Oberta</span>
+            </div>
+
+            <div class="info-fila"><span>ID</span><span id="detall-id">INC-1023</span></div>
+            <div class="info-fila"><span>Ubicació</span><span id="detall-ubicacio">Pàrquing - Planta -1</span></div>
+            <div class="info-fila"><span>Urgència</span><span id="detall-urgencia">Urgent</span></div>
+            <div class="info-fila"><span>Data de registre</span><span id="detall-data">02/12/2026 09:14</span></div>
+            <div class="info-fila"><span>Empresa assignada</span><span id="detall-empresa">—</span></div>
+
+            <div style="margin-top:18px">
+              <h2>Descripció</h2>
+              <p class="muted" id="detall-descripcio">Hi ha una fuita d'aigua important a la zona dels contenidors del pàrquing. L'aigua arriba fins a la rampa d'accés.</p>
+            </div>
+
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primari" style="width:auto" onclick="obrirModalAssignar()">Assignar a manteniment</button>
+              <button class="btn btn-secundari" onclick="canviarEstat()">Canviar estat</button>
+            </div>
+          </div>
+
+          <div class="panell">
+            <h2>Historial d'estats</h2>
+            <ul class="timeline">
+              <li>Incidència registrada per un veí<small>02/12/2026 09:14 · Veí 3r-2a</small></li>
+              <li>Estat: Oberta<small>02/12/2026 09:15 · Sistema</small></li>
+              <li>Notificació enviada al president<small>02/12/2026 09:15 · Automàtic</small></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA NOVA INCIDÈNCIA ---------- -->
+      <section id="vista-nova" class="ocult">
+        <div class="panell" style="max-width:640px">
+          <h2>Registrar nova incidència</h2>
+
+          <div id="missatge-nova"></div>
+
+          <div class="camp">
+            <label for="nova-titol">Títol</label>
+            <input id="nova-titol" type="text" placeholder="Ex: Fuita d'aigua al pàrquing" />
+          </div>
+          <div class="camp">
+            <label for="nova-ubicacio">Ubicació</label>
+            <select id="nova-ubicacio">
+              <option>Habitatge</option>
+              <option>Pàrquing</option>
+              <option>Piscina</option>
+              <option>Ascensor</option>
+              <option>Zones comunitàries</option>
+            </select>
+          </div>
+          <div class="camp">
+            <label for="nova-urgencia">Urgència</label>
+            <select id="nova-urgencia">
+              <option value="normal">Normal</option>
+              <option value="urgent">Urgent</option>
+            </select>
+          </div>
+          <div class="camp">
+            <label for="nova-descripcio">Descripció</label>
+            <textarea id="nova-descripcio" rows="4" placeholder="Descriu la incidència amb el màxim detall..."></textarea>
+          </div>
+          <div class="camp">
+            <label>Foto (opcional)</label>
+            <input type="file" id="nova-foto" accept="image/*" />
+          </div>
+
+          <button class="btn btn-primari" style="width:auto" onclick="enviarIncidencia()">Enviar incidència</button>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA NOTÍCIES ---------- -->
+      <section id="vista-noticies" class="ocult">
+        <div class="panell">
+          <div class="panell-cap">
+            <h2>Notícies i notificacions</h2>
+            <button class="btn btn-primari" style="width:auto" onclick="obrirModalNoticia()">➕ Nova notificació</button>
+          </div>
+
+          <div id="missatge-noticia"></div>
+          <div id="llista-noticies"></div>
+        </div>
+      </section>
+
+      <!-- ---------- VISTA CONFIGURACIÓ ---------- -->
+      <section id="vista-configuracio" class="ocult">
+        <div class="detall-grid">
+          <div class="panell">
+            <h2>Seguretat</h2>
+
+            <div class="seccio-config">
+              <div class="interruptor">
+                <div>
+                  <strong>Autenticació de dos factors (2FA)</strong>
+                  <div class="muted">Obligatori per a comptes amb privilegis (HU-23)</div>
+                </div>
+                <div class="switch on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="interruptor">
+                <div>
+                  <strong>Xifratge HTTPS/TLS 1.2+</strong>
+                  <div class="muted">Comunicacions app-servidor (HU-12)</div>
+                </div>
+                <div class="switch on" onclick="this.classList.toggle('on')"></div>
+              </div>
+              <div class="interruptor">
+                <div>
+                  <strong>Sessions JWT de curta durada</strong>
+                  <div class="muted">Màx. 30 min · Tancament per inactivitat 10 min (HU-10)</div>
+                </div>
+                <div class="switch on" onclick="this.classList.toggle('on')"></div>
+              </div>
+            </div>
+
+            <h2 style="margin-top:22px">Sessions actives</h2>
+            <div class="sessio">
+              <div>💻 Chrome · Windows · Barcelona<br><span class="muted">Sessió actual · IP 192.168.1.24</span></div>
+              <span class="badge badge-tancada">Activa</span>
+            </div>
+            <div class="sessio">
+              <div>📱 Safari · iPhone · Barcelona<br><span class="muted">Última connexió: ahir 20:14</span></div>
+              <button class="btn btn-perill" style="padding:7px 12px" onclick="alert('Sessió tancada (simulat)')">Tancar</button>
+            </div>
+          </div>
+
+          <div class="panell">
+            <h2>Còpies de seguretat (HU-18)</h2>
+            <div class="info-fila"><span>Regla</span><span>3-2-1</span></div>
+            <div class="info-fila"><span>Última còpia</span><span>Avui 03:00</span></div>
+            <div class="info-fila"><span>Destí</span><span>Núvol + NAS local</span></div>
+            <div class="info-fila"><span>Pla de recuperació</span><span>Provat fa 7 dies</span></div>
+
+            <div class="avis-seguretat" style="margin-top:16px">
+              🛡️ Dades protegides segons RGPD. Les dades pertanyen a la comunitat i són exportables.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ================= MODAL ASSIGNAR ================= -->
+<div id="modal-assignar" class="fons-modal ocult">
+  <div class="modal">
+    <h3>Assignar incidència a manteniment</h3>
+    <div class="camp">
+      <label for="empresa-select">Empresa de manteniment</label>
+      <select id="empresa-select">
+        <option>Piscines Netes S.L.</option>
+        <option>Ascensors Segurs S.A.</option>
+        <option>Fontaneria Ràpida</option>
+        <option>Electricitat 24h</option>
+      </select>
+    </div>
+    <div class="camp">
+      <label for="prioritat-select">Prioritat</label>
+      <select id="prioritat-select">
+        <option>Normal</option>
+        <option>Urgent</option>
+      </select>
+    </div>
+    <div class="modal-accions">
+      <button class="btn btn-secundari" onclick="tancarModal('modal-assignar')">Cancel·lar</button>
+      <button class="btn btn-primari" style="width:auto" onclick="confirmarAssignacio()">Assignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL NOTÍCIA ================= -->
+<div id="modal-noticia" class="fons-modal ocult">
+  <div class="modal">
+    <h3>Nova notificació</h3>
+    <div class="camp">
+      <label for="noticia-titol">Títol</label>
+      <input id="noticia-titol" type="text" placeholder="Ex: Manteniment de la piscina" />
+    </div>
+    <div class="camp">
+      <label for="noticia-cos">Missatge</label>
+      <textarea id="noticia-cos" rows="4" placeholder="Escriu el missatge per als propietaris..."></textarea>
+    </div>
+    <div class="camp">
+      <label for="noticia-dest">Destinataris</label>
+      <select id="noticia-dest">
+        <option>Tots els propietaris</option>
+        <option>Només veïns del bloc A</option>
+        <option>Només veïns del bloc B</option>
+      </select>
+    </div>
+    <div class="modal-accions">
+      <button class="btn btn-secundari" onclick="tancarModal('modal-noticia')">Cancel·lar</button>
+      <button class="btn btn-primari" style="width:auto" onclick="publicarNoticia()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= DADES SIMULADES ================= */
+const incidencies = [
+  {id:'INC-1023', titol:"Fuita d'aigua al pàrquing", ubicacio:'Pàrquing - Planta -1', estat:'oberta', urgencia:'urgent', data:'02/12/2026', empresa:'—'},
+  {id:'INC-1022', titol:'Llum fosa al portal', ubicacio:'Entrada principal', estat:'curs', urgencia:'normal', data:'01/12/2026', empresa:'Electricitat 24h'},
+  {id:'INC-1021', titol:'Soroll ascensor B', ubicacio:'Ascensor B', estat:'oberta', urgencia:'normal', data:'30/11/2026', empresa:'—'},
+  {id:'INC-1020', titol:'PH piscina elevat', ubicacio:'Piscina', estat:'tancada', urgencia:'normal', data:'28/11/2026', empresa:'Piscines Netes S.L.'},
+];
+
+const noticies = [
+  {titol:'Neteja de la piscina', meta:'President · fa 2 dies', cos:"Divendres es farà el manteniment de la piscina. Romandrà tancada de 8h a 12h."},
+  {titol:'Reunió de veïns', meta:'President · fa 5 dies', cos:'Convocatòria de reunió ordinària el proper dia 15 a les 19h al local social.'},
+  {titol:'Nou sistema de reserves', meta:'Administració · fa 1 setmana', cos:"Ja podeu reservar el gimnàs i el coworking des del portal web."},
+];
+
+/* ================= NAVEGACIÓ ================= */
+function anarA2FA(){
+  document.getElementById('pantalla-login').classList.add('ocult');
+  document.getElementById('pantalla-2fa').classList.remove('ocult');
+}
+function validar2FA(){
+  const codi = document.getElementById('codi2fa').value.trim();
+  if(codi.length !== 6){ alert('El codi ha de tenir 6 dígits.'); return; }
+  document.getElementById('pantalla-2fa').classList.add('ocult');
+  document.getElementById('app').classList.remove('ocult');
+  mostrarVista('dashboard', document.querySelector('[data-vista=dashboard]'));
+}
+function tancarSessio(){
+  document.getElementById('app').classList.add('ocult');
+  document.getElementById('pantalla-login').classList.remove('ocult');
+  document.getElementById('pantalla-2fa').classList.add('ocult');
+}
+
+const titols = {
+  dashboard:'Inici', incidencies:'Incidències', nova:'Nova incidència',
+  noticies:'Notícies', configuracio:'Configuració', detall:'Detall de la incidència'
+};
+
+function mostrarVista(vista, element){
+  document.querySelectorAll('.cos > section').forEach(s => s.classList.add('ocult'));
+  const seccio = document.getElementById('vista-' + vista);
+  if(seccio) seccio.classList.remove('ocult');
+
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('actiu'));
+  if(element && element.classList.contains('menu-item')) element.classList.add('actiu');
+  else {
+    const m = document.querySelector(`.menu-item[data-vista="${vista}"]`);
+    if(m) m.classList.add('actiu');
+  }
+
+  document.getElementById('titol-vista').textContent = titols[vista] || 'Hello Neighbor';
+
+  if(vista === 'incidencies') renderTaula();
+  if(vista === 'noticies') renderNoticies();
+}
+
+/* ================= TAULA INCIDÈNCIES ================= */
+function badgeEstat(estat){
+  if(estat === 'oberta') return '<span class="badge badge-oberta">Oberta</span>';
+  if(estat === 'curs') return '<span class="badge badge-curs">En curs</span>';
+  return '<span class="badge badge-tancada">Tancada</span>';
+}
+function badgeUrgencia(u){
+  return u === 'urgent' ? '<span class="badge badge-urgent">Urgent</span>' : '<span class="badge badge-normal">Normal</span>';
+}
+
+function renderTaula(){
+  const estat = document.getElementById('filtre-estat')?.value || '';
+  const urg = document.getElementById('filtre-urgencia')?.value || '';
+  const cerca = (document.getElementById('cercador')?.value || '').toLowerCase();
+
+  const files = incidencies.filter(i =>
+    (!estat || i.estat === estat) &&
+    (!urg || i.urgencia === urg) &&
+    (!cerca || i.titol.toLowerCase().includes(cerca) || i.id.toLowerCase().includes(cerca))
+  );
+
+  document.getElementById('cos-taula-incidencies').innerHTML = files.map(i => `
+    <tr onclick="obrirDetall('${i.id}')">
+      <td>${i.id}</td>
+      <td>${i.titol}</td>
+      <td>${i.ubicacio}</td>
+      <td>${badgeEstat(i.estat)}</td>
+      <td>${badgeUrgencia(i.urgencia)}</td>
+      <td>${i.data}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="muted">No hi ha incidències que coincideixin amb el filtre.</td></tr>';
+}
+
+function filtrarIncidencies(){ renderTaula(); }
+
+/* ================= DETALL ================= */
+let incidenciaActual = null;
+
+function obrirDetall(id){
+  incidenciaActual = incidencies.find(i => i.id === id);
+  if(!incidenciaActual) return;
+
+  document.getElementById('detall-titol').textContent = incidenciaActual.id + ' · ' + incidenciaActual.titol;
+  document.getElementById('detall-estat').outerHTML = `<span id="detall-estat">${badgeEstat(incidenciaActual.estat)}</span>`;
+  document.getElementById('detall-id').textContent = incidenciaActual.id;
+  document.getElementById('detall-ubicacio').textContent = incidenciaActual.ubicacio;
+  document.getElementById('detall-urgencia').textContent = incidenciaActual.urgencia === 'urgent' ? 'Urgent' : 'Normal';
+  document.getElementById('detall-data').textContent = incidenciaActual.data + ' 09:14';
+  document.getElementById('detall-empresa').textContent = incidenciaActual.empresa || '—';
+
+  mostrarVista('detall', null);
+}
+
+function obrirModalAssignar(){
+  document.getElementById('modal-assignar').classList.remove('ocult');
+}
+function confirmarAssignacio(){
+  if(!incidenciaActual) return;
+  incidenciaActual.empresa = document.getElementById('empresa-select').value;
+  incidenciaActual.estat = 'curs';
+  document.getElementById('detall-empresa').textContent = incidenciaActual.empresa;
+  document.getElementById('detall-estat').outerHTML = `<span id="detall-estat">${badgeEstat('curs')}</span>`;
+  tancarModal('modal-assignar');
+  alert('Incidència assignada a ' + incidenciaActual.empresa + '. Notificació automàtica enviada (simulat).');
+}
+
+function canviarEstat(){
+  if(!incidenciaActual) return;
+  const ordre = ['oberta','curs','tancada'];
+  const idx = ordre.indexOf(incidenciaActual.estat);
+  incidenciaActual.estat = ordre[(idx + 1) % ordre.length];
+  document.getElementById('detall-estat').outerHTML = `<span id="detall-estat">${badgeEstat(incidenciaActual.estat)}</span>`;
+}
+
+function tancarModal(id){ document.getElementById(id).classList.add('ocult'); }
+
+/* ================= NOVA INCIDÈNCIA ================= */
+function enviarIncidencia(){
+  const titol = document.getElementById('nova-titol').value.trim();
+  const desc = document.getElementById('nova-descripcio').value.trim();
+  const ub = document.getElementById('nova-ubicacio').value;
+  const urg = document.getElementById('nova-urgencia').value;
+  const msg = document.getElementById('missatge-nova');
+
+  if(!titol || !desc){
+    msg.innerHTML = '<div class="missatge" style="background:#FDECEA;color:#E53935">⚠️ Cal omplir el títol i la descripció.</div>';
+    return;
+  }
+
+  const nouId = 'INC-' + (1024 + incidencies.length);
+  incidencies.unshift({
+    id: nouId, titol, ubicacio: ub, estat:'oberta', urgencia: urg,
+    data: new Date().toLocaleDateString('ca-ES'), empresa:'—'
+  });
+
+  msg.innerHTML = '<div class="missatge missatge-ok">✅ Incidència registrada correctament. Notificació enviada al president.</div>';
+  document.getElementById('nova-titol').value = '';
+  document.getElementById('nova-descripcio').value = '';
+
+  setTimeout(() => {
+    mostrarVista('incidencies', document.querySelector('[data-vista=incidencies]'));
+  }, 1400);
+}
+
+/* ================= NOTÍCIES ================= */
+function renderNoticies(){
+  document.getElementById('llista-noticies').innerHTML = noticies.map(n => `
+    <div class="noticia">
+      <h3>${n.titol}</h3>
+      <div class="meta">${n.meta}</div>
+      <p>${n.cos}</p>
+    </div>
+  `).join('');
+}
+
+function obrirModalNoticia(){ document.getElementById('modal-noticia').classList.remove('ocult'); }
+
+function publicarNoticia(){
+  const titol = document.getElementById('noticia-titol').value.trim();
+  const cos = document.getElementById('noticia-cos').value.trim();
+  if(!titol || !cos){ alert('Cal omplir títol i missatge.'); return; }
+
+  noticies.unshift({ titol, meta:'President · ara mateix', cos });
+  renderNoticies();
+  document.getElementById('noticia-titol').value = '';
+  document.getElementById('noticia-cos').value = '';
+  tancarModal('modal-noticia');
+
+  const msg = document.getElementById('missatge-noticia');
+  msg.innerHTML = '<div class="missatge missatge-ok">✅ Notificació publicada i enviada als destinataris.</div>';
+  setTimeout(() => msg.innerHTML = '', 3000);
+}
+
+/* ================= INICI ================= */
+renderTaula();
+</script>
+</body>
+</html>
